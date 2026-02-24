@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bridge Construction Plans — 0 Old Hwy 96</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Barlow+Condensed:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #1a1a1e;
+    --card: #232328;
+    --card2: #2a2a30;
+    --border: #3a3a40;
+    --accent: #f5a623;
+    --blue: #5bc0eb;
+    --red: #e74c3c;
+    --green: #2ecc71;
+    --purple: #a78bfa;
+    --text: #e8e6e1;
+    --muted: #888;
+    --dim: #555;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    padding: 16px;
+  }
+
+  .plan-set {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* TITLE BLOCK */
+  .title-block {
+    background: var(--card);
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    padding: 20px 28px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .title-block h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+
+  .title-block .project-info {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .title-block .engineer {
+    font-size: 13px;
+    color: var(--blue);
+    font-weight: 600;
+  }
+
+  .title-block .right {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .title-block .sheet-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .title-block .sheet-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* SHEETS */
+  .sheet {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .sheet-header {
+    background: var(--card2);
+    border-bottom: 2px solid var(--accent);
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .sheet-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .sheet-header .sheet-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+
+  .diagram-area {
+    padding: 20px;
+    background: #1e1e22;
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+
+  /* SVG STYLES */
+  svg text { font-family: 'JetBrains Mono', monospace; }
+  .wall { fill: #666; stroke: #999; stroke-width: 1; }
+  .footing { fill: #555; stroke: #999; stroke-width: 1; }
+  .beam { fill: #8b6914; stroke: #a07818; stroke-width: 1; }
+  .slab { fill: #777; stroke: #999; stroke-width: 1; }
+  .deck-line { stroke: #aaa; stroke-width: 0.5; }
+  .rebar { stroke: var(--red); stroke-width: 1.5; fill: none; }
+  .rebar-dot { fill: var(--red); }
+  .dim { stroke: var(--accent); stroke-width: 0.8; }
+  .dim-txt { fill: var(--accent); font-size: 11px; font-weight: 600; }
+  .lbl { fill: #aaa; font-size: 10px; }
+  .lbl-big { fill: #ccc; font-size: 12px; font-weight: 600; }
+  .elev { fill: var(--green); font-size: 11px; font-weight: 600; }
+  .note { fill: var(--blue); font-size: 10px; }
+  .wing { fill: #556; stroke: #889; stroke-width: 1; }
+  .water { fill: #1a3a5a; opacity: 0.4; }
+  .rock { fill: #4a4a3a; stroke: #666; stroke-width: 1; }
+  .ground { fill: #3a3a2a; stroke: #555; stroke-width: 1; }
+  .cl { stroke: var(--red); stroke-width: 0.8; stroke-dasharray: 8,4; }
+  .hidden { stroke: #666; stroke-width: 0.8; stroke-dasharray: 4,3; }
+  .construction { stroke: #555; stroke-width: 0.6; stroke-dasharray: 6,4; }
+  .flow-arrow { fill: var(--blue); }
+  .wing-line { stroke: var(--blue); stroke-width: 2.5; stroke-linecap: round; }
+  .wall-line { stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; }
+  .run-line { stroke: var(--red); stroke-width: 1.2; stroke-dasharray: 4,3; }
+  .offset-line { stroke: var(--green); stroke-width: 1.2; stroke-dasharray: 4,3; }
+  .dim-blue { stroke: var(--blue); stroke-width: 0.8; }
+  .dim-blue-txt { fill: var(--blue); font-size: 11px; font-weight: 600; }
+
+  /* DATA SECTIONS */
+  .specs-grid {
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  .spec-card {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .spec-card.blue { border-left-color: var(--blue); }
+  .spec-card.red { border-left-color: var(--red); }
+  .spec-card.green { border-left-color: var(--green); }
+  .spec-card.purple { border-left-color: var(--purple); }
+  .spec-card.full { grid-column: 1 / -1; }
+
+  .spec-card .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--dim);
+    margin-bottom: 3px;
+  }
+
+  .spec-card .value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .spec-card .detail {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  /* STEPS */
+  .steps-section {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .steps-section h3 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .step {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: #3a3520;
+    border-radius: 4px;
+    padding: 2px 7px;
+    flex-shrink: 0;
+  }
+
+  .step-text {
+    font-size: 14px;
+    color: #ccc;
+    line-height: 1.4;
+  }
+
+  .step-text strong { color: #fff; }
+  .step-text .m {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* LEGEND */
+  .legend-bar {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 10px 20px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .leg {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .leg-sw {
+    width: 18px;
+    height: 3px;
+    border-radius: 2px;
+  }
+
+  .footer {
+    background: var(--card2);
+    border-top: 1px solid var(--border);
+    padding: 10px 20px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .sheet, .title-block { border-color: #000; background: #fff; }
+    .sheet-header { background: #f0f0f0; }
+    .diagram-area { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<div class="plan-set">
+
+<!-- ============ TITLE BLOCK ============ -->
+<div class="title-block">
+  <div>
+    <h1>Bridge Construction Plans</h1>
+    <div class="project-info">
+      Walsh Custom Homes, LLC — Attn: Brian Walsh<br>
+      Lowe Residence — 0 Old Hwy 96<br>
+      Tax Map 75, Parcel 59.06 — Franklin, Williamson County, TN<br><br>
+      <span class="engineer">Engineer: Garman Engineering Company, LLC (GEC)</span><br>
+      Keith Michael Garman, PhD, PE, PG — Lic #22998<br>
+      Design Date: 10/25/2025 — 250 PSF Design Load (Fire Truck Rated)
+    </div>
+  </div>
+  <div class="right">
+    <div class="sheet-label">Plan Set</div>
+    <div class="sheet-num">7 PG</div>
+  </div>
+</div>
+
+<!-- ============ SHEET 1: PLAN VIEW (TOP DOWN) ============ -->
+<div class="sheet">
+  <div class="sheet-header">
+    <h2>Plan View — Top Down</h2>
+    <div class="sheet-tag">SHEET 1 OF 7</div>
+  </div>
+  <div class="diagram-area">
+    <svg viewBox="0 0 960 620" width="960" height="620">
+      <!-- CREEK / WATER -->
+      <rect x="0" y="240" width="960" height="140" class="water" rx="0" />
+      <text x="480" y="315" text-anchor="middle" fill="#5bc0eb" font-size="13" opacity="0.7">— CREEK FLOW →</text>
+
+      <!-- LEFT BANK (top) -->
+      <rect x="0" y="0" width="960" height="220" fill="#2a2a22" opacity="0.3" />
+      <text x="480" y="30" text-anchor="middle" class="lbl" font-size="11">UPSTREAM BANK</text>
+
+      <!-- RIGHT BANK (bottom) -->
+      <rect x="0" y="400" width="960" height="220" fill="#2a2a22" opacity="0.3" />
+      <text x="480" y="610" text-anchor="middle" class="lbl" font-size="11">DOWNSTREAM BANK</text>
+
+      <!-- ===== UPSTREAM ABUTMENT ===== -->
+      <!-- Footing -->
+      <rect x="228" y="180" width="504" height="18" class="footing" />
+      <text x="480" y="175" text-anchor="middle" class="lbl">FOOTING: 48"W x 12"D x 18'L</text>
+
+      <!-- Wall -->
+      <rect x="252" y="198" width="456" height="12" class="wall" />
+
+      <!-- Beam pockets indicated -->
+      <rect x="264" y="198" width="10" height="12" fill="#8b6914" stroke="#a07818" />
+      <rect x="372" y="198" width="10" height="12" fill="#8b6914" stroke="#a07818" />
+      <rect x="475" y="198" width="10" height="12" fill="#8b6914" stroke="#a07818" />
+      <rect x="578" y="198" width="10" height="12" fill="#8b6914" stroke="#a07818" />
+      <rect x="686" y="198" width="10" height="12" fill="#8b6914" stroke="#a07818" />
+
+      <!-- ===== STEEL BEAMS (5x W12x53) ===== -->
+      <line x1="269" y1="210" x2="269" y2="410" stroke="#a07818" stroke-width="3" />
+      <line x1="377" y1="210" x2="377" y2="410" stroke="#a07818" stroke-width="3" />
+      <line x1="480" y1="210" x2="480" y2="410" stroke="#a07818" stroke-width="3" />
+      <line x1="583" y1="210" x2="583" y2="410" stroke="#a07818" stroke-width="3" />
+      <line x1="691" y1="210" x2="691" y2="410" stroke="#a07818" stroke-width="3" />
+
+      <!-- Beam labels -->
+      <text x="269" y="320" text-anchor="middle" transform="rotate(-90,269,320)" fill="#c9a020" font-size="9">W12x53</text>
+      <text x="377" y="320" text-anchor="middle" transform="rotate(-90,377,320)" fill="#c9a020" font-size="9">W12x53</text>
+      <text x="480" y="320" text-anchor="middle" transform="rotate(-90,480,320)" fill="#c9a020" font-size="9">W12x53</text>
+      <text x="583" y="320" text-anchor="middle" transform="rotate(-90,583,320)" fill="#c9a020" font-size="9">W12x53</text>
+      <text x="691" y="320" text-anchor="middle" transform="rotate(-90,691,320)" fill="#c9a020" font-size="9">W12x53</text>
+
+      <!-- Beam spacing dims -->
+      <line x1="269" y="232" x2="377" y2="232" class="dim" />
+      <text x="323" y="228" text-anchor="middle" class="dim-txt" font-size="10">4'-0" O.C.</text>
+
+      <!-- ===== DOWNSTREAM ABUTMENT ===== -->
+      <!-- Wall -->
+      <rect x="252" y="410" width="456" height="12" class="wall" />
+
+      <!-- Footing -->
+      <rect x="228" y="422" width="504" height="18" class="footing" />
+      <text x="480" y="455" text-anchor="middle" class="lbl">FOOTING: 48"W x 12"D x 18'L</text>
+
+      <!-- Beam pockets -->
+      <rect x="264" y="410" width="10" height="12" fill="#8b6914" stroke="#a07818" />
+      <rect x="372" y="410" width="10" height="12" fill="#8b6914" stroke="#a07818" />
+      <rect x="475" y="410" width="10" height="12" fill="#8b6914" stroke="#a07818" />
+      <rect x="578" y="410" width="10" height="12" fill="#8b6914" stroke="#a07818" />
+      <rect x="686" y="410" width="10" height="12" fill="#8b6914" stroke="#a07818" />
+
+      <!-- ===== UPSTREAM WING WALLS (going UP into upstream bank) ===== -->
+      <!-- Left wing (45° going up-left) -->
+      <line x1="252" y1="198" x2="118" y2="64" class="wing-line" />
+      <!-- Right wing (45° going up-right) -->
+      <line x1="708" y1="198" x2="842" y2="64" class="wing-line" />
+
+      <!-- Wing wall footings (shown as dashed outline) -->
+      <line x1="240" y1="192" x2="106" y2="58" stroke="#5bc0eb" stroke-width="1" stroke-dasharray="4,3" opacity="0.5" />
+      <line x1="264" y1="204" x2="130" y2="70" stroke="#5bc0eb" stroke-width="1" stroke-dasharray="4,3" opacity="0.5" />
+      <line x1="696" y1="192" x2="830" y2="58" stroke="#5bc0eb" stroke-width="1" stroke-dasharray="4,3" opacity="0.5" />
+      <line x1="720" y1="204" x2="854" y2="70" stroke="#5bc0eb" stroke-width="1" stroke-dasharray="4,3" opacity="0.5" />
+
+      <!-- Wing labels upstream -->
+      <text x="170" y="115" text-anchor="middle" transform="rotate(-45,170,115)" class="dim-blue-txt" font-size="12">15'-0" WING</text>
+      <text x="790" y="115" text-anchor="middle" transform="rotate(45,790,115)" class="dim-blue-txt" font-size="12">15'-0" WING</text>
+
+      <!-- ===== DOWNSTREAM WING WALLS (BOTTOM) ===== -->
+      <!-- Left wing (45° going down-left) -->
+      <line x1="252" y1="422" x2="118" y2="556" class="wing-line" />
+      <!-- Right wing (45° going down-right) -->
+      <line x1="708" y1="422" x2="842" y2="556" class="wing-line" />
+
+      <!-- Wing wall footings -->
+      <line x1="240" y1="416" x2="106" y2="550" stroke="#5bc0eb" stroke-width="1" stroke-dasharray="4,3" opacity="0.5" />
+      <line x1="264" y1="428" x2="130" y2="562" stroke="#5bc0eb" stroke-width="1" stroke-dasharray="4,3" opacity="0.5" />
+      <line x1="696" y1="416" x2="830" y2="550" stroke="#5bc0eb" stroke-width="1" stroke-dasharray="4,3" opacity="0.5" />
+      <line x1="720" y1="428" x2="854" y2="562" stroke="#5bc0eb" stroke-width="1" stroke-dasharray="4,3" opacity="0.5" />
+
+      <!-- Wing labels downstream -->
+      <text x="170" y="505" text-anchor="middle" transform="rotate(45,170,505)" class="dim-blue-txt" font-size="12">15'-0" WING</text>
+      <text x="790" y="505" text-anchor="middle" transform="rotate(-45,790,505)" class="dim-blue-txt" font-size="12">15'-0" WING</text>
+
+      <!-- 45° labels -->
+      <text x="232" y="168" class="note" font-size="10">45°</text>
+      <text x="712" y="168" class="note" font-size="10">45°</text>
+      <text x="232" y="452" class="note" font-size="10">45°</text>
+      <text x="712" y="452" class="note" font-size="10">45°</text>
+
+      <!-- ===== MAIN DIMENSIONS ===== -->
+      <!-- Bridge width (16') -->
+      <line x1="252" y1="140" x2="708" y2="140" class="dim" />
+      <line x1="252" y1="135" x2="252" y2="145" class="dim" />
+      <line x1="708" y1="135" x2="708" y2="145" class="dim" />
+      <text x="480" y="137" text-anchor="middle" class="dim-txt" font-size="13">16'-0" BRIDGE WIDTH</text>
+
+      <!-- Span (20') -->
+      <line x1="232" y1="210" x2="232" y2="410" class="dim" />
+      <line x1="227" y1="210" x2="237" y2="210" class="dim" />
+      <line x1="227" y1="410" x2="237" y2="410" class="dim" />
+      <text x="218" y="315" text-anchor="middle" transform="rotate(-90,218,315)" class="dim-txt" font-size="13">20'-0" SPAN</text>
+
+      <!-- Footing length (18') -->
+      <line x1="228" y1="470" x2="732" y2="470" class="dim" />
+      <line x1="228" y1="465" x2="228" y2="475" class="dim" />
+      <line x1="732" y1="465" x2="732" y2="475" class="dim" />
+      <text x="480" y="485" text-anchor="middle" class="dim-txt">18'-0" FOOTING LENGTH</text>
+
+      <!-- Points A, B labels on upstream abutment -->
+      <circle cx="252" cy="198" r="4" fill="var(--accent)" />
+      <text x="244" y="218" text-anchor="end" class="dim-txt" font-size="12">A</text>
+      <circle cx="708" cy="198" r="4" fill="var(--accent)" />
+      <text x="718" y="218" class="dim-txt" font-size="12">B</text>
+
+      <!-- Points on downstream -->
+      <circle cx="252" cy="422" r="4" fill="var(--accent)" />
+      <text x="244" y="418" text-anchor="end" class="dim-txt" font-size="12">A'</text>
+      <circle cx="708" cy="422" r="4" fill="var(--accent)" />
+      <text x="718" y="418" class="dim-txt" font-size="12">B'</text>
+
+      <!-- Wing endpoints -->
+      <circle cx="118" cy="64" r="4" fill="var(--blue)" />
+      <text x="108" y="58" text-anchor="end" class="dim-blue-txt">C</text>
+      <circle cx="842" cy="64" r="4" fill="var(--blue)" />
+      <text x="852" y="58" class="dim-blue-txt">D</text>
+      <circle cx="118" cy="556" r="4" fill="var(--blue)" />
+      <text x="108" y="568" text-anchor="end" class="dim-blue-txt">C'</text>
+      <circle cx="842" cy="556" r="4" fill="var(--blue)" />
+      <text x="852" y="568" class="dim-blue-txt">D'</text>
+
+      <!-- ROAD label -->
+      <text x="480" y="18" text-anchor="middle" fill="#777" font-size="11" letter-spacing="3">← ROAD APPROACH →</text>
+      <text x="480" y="600" text-anchor="middle" fill="#777" font-size="11" letter-spacing="3">← ROAD APPROACH →</text>
+
+      <!-- Centerline -->
+      <line x1="480" y1="50" x2="480" y2="570" class="cl" opacity="0.3" />
+      <text x="490" y="260" fill="#e74c3c" font-size="9" opacity="0.5">℄</text>
+    </svg>
+  </div>
+
+  <div class="legend-bar">
+    <div class="leg"><div class="leg-sw" style="background:#e8e6e1"></div>Abutment Walls</div>
+    <div class="leg"><div class="leg-sw" style="background:#5bc0eb"></div>Wing Walls (15' @ 45°)</div>
+    <div class="leg"><div class="leg-sw" style="background:#a07818"></div>W12x53 Steel Beams</div>
+    <div class="leg"><div class="leg-sw" style="background:#555"></div>Footings (48"×12")</div>
+  </div>
+  <div class="footer">PLAN VIEW — NOT TO SCALE — ALL 4 WING WALLS IDENTICAL: 15' @ 45°</div>
+</div>
+
+<!-- ============ SHEET 2: WING WALL FIELD LAYOUT — BOTH SIDES ============ -->
+<div class="sheet">
+  <div class="sheet-header">
+    <h2>Wing Wall Field Layout — Both Abutments</h2>
+    <div class="sheet-tag">SHEET 2 OF 7</div>
+  </div>
+  <div class="diagram-area">
+    <svg viewBox="0 0 900 780" width="900" height="780">
+      <!-- ===== UPSTREAM ABUTMENT (wings go UP into upstream bank) ===== -->
+      <text x="450" y="24" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" letter-spacing="2">UPSTREAM ABUTMENT</text>
+
+      <!-- Left wing construction (going UP-LEFT) -->
+      <line x1="210" y1="330" x2="75" y2="330" class="run-line" />
+      <line x1="75" y1="330" x2="75" y2="195" class="offset-line" />
+      <rect x="75" y="320" width="10" height="10" fill="none" stroke="#666" stroke-width="1" />
+
+      <!-- Run dim left -->
+      <line x1="210" y1="352" x2="75" y2="352" class="dim" />
+      <line x1="210" y1="347" x2="210" y2="357" class="dim" />
+      <line x1="75" y1="347" x2="75" y2="357" class="dim" />
+      <text x="142" y="366" text-anchor="middle" fill="var(--red)" font-size="10" font-weight="600">10'-7 5/16"</text>
+      <text x="142" y="378" text-anchor="middle" class="lbl">RUN</text>
+
+      <!-- Offset dim left -->
+      <line x1="55" y1="195" x2="55" y2="330" class="dim" />
+      <line x1="50" y1="195" x2="60" y2="195" class="dim" />
+      <line x1="50" y1="330" x2="60" y2="330" class="dim" />
+      <text x="42" y="265" text-anchor="middle" transform="rotate(-90,42,265)" fill="var(--green)" font-size="10" font-weight="600">10'-7 5/16"</text>
+
+      <!-- Left wing wall (A up to C) -->
+      <line x1="210" y1="330" x2="75" y2="195" class="wing-line" />
+      <text x="125" y="248" text-anchor="middle" transform="rotate(45,125,248)" class="dim-blue-txt">15'-0"</text>
+
+      <!-- 45° arc -->
+      <path d="M 188,330 A 25,25 0 0,0 192,308" fill="none" stroke="var(--blue)" stroke-width="1.2" />
+      <text x="175" y="303" fill="var(--blue)" font-size="10" font-weight="600">45°</text>
+
+      <!-- Main wall -->
+      <line x1="210" y1="330" x2="690" y2="330" class="wall-line" />
+
+      <!-- 16' dim -->
+      <line x1="210" y1="392" x2="690" y2="392" class="dim" />
+      <line x1="210" y1="387" x2="210" y2="397" class="dim" />
+      <line x1="690" y1="387" x2="690" y2="397" class="dim" />
+      <text x="450" y="388" text-anchor="middle" class="dim-txt" font-size="14">16'-0"  ABUTMENT WALL</text>
+
+      <!-- Right wing construction (going UP-RIGHT) -->
+      <line x1="690" y1="330" x2="825" y2="330" class="run-line" />
+      <line x1="825" y1="330" x2="825" y2="195" class="offset-line" />
+      <rect x="815" y="320" width="10" height="10" fill="none" stroke="#666" stroke-width="1" />
+
+      <!-- Run dim right -->
+      <line x1="690" y1="352" x2="825" y2="352" class="dim" />
+      <line x1="690" y1="347" x2="690" y2="357" class="dim" />
+      <line x1="825" y1="347" x2="825" y2="357" class="dim" />
+      <text x="757" y="366" text-anchor="middle" fill="var(--red)" font-size="10" font-weight="600">10'-7 5/16"</text>
+      <text x="757" y="378" text-anchor="middle" class="lbl">RUN</text>
+
+      <!-- Offset dim right -->
+      <line x1="845" y1="195" x2="845" y2="330" class="dim" />
+      <line x1="840" y1="195" x2="850" y2="195" class="dim" />
+      <line x1="840" y1="330" x2="850" y2="330" class="dim" />
+      <text x="858" y="265" text-anchor="middle" transform="rotate(90,858,265)" fill="var(--green)" font-size="10" font-weight="600">10'-7 5/16"</text>
+
+      <!-- Right wing wall (B up to D) -->
+      <line x1="690" y1="330" x2="825" y2="195" class="wing-line" />
+      <text x="775" y="248" text-anchor="middle" transform="rotate(-45,775,248)" class="dim-blue-txt">15'-0"</text>
+
+      <!-- 45° arc -->
+      <path d="M 712,330 A 25,25 0 0,1 708,308" fill="none" stroke="var(--blue)" stroke-width="1.2" />
+      <text x="718" y="303" fill="var(--blue)" font-size="10" font-weight="600">45°</text>
+
+      <!-- Points -->
+      <circle cx="210" cy="330" r="4" fill="var(--accent)" />
+      <text x="210" y="325" text-anchor="middle" class="dim-txt" font-size="12">A</text>
+      <circle cx="690" cy="330" r="4" fill="var(--accent)" />
+      <text x="690" y="325" text-anchor="middle" class="dim-txt" font-size="12">B</text>
+      <circle cx="75" cy="195" r="4" fill="var(--blue)" />
+      <text x="65" y="188" text-anchor="end" class="dim-blue-txt">C</text>
+      <circle cx="825" cy="195" r="4" fill="var(--blue)" />
+      <text x="835" y="188" class="dim-blue-txt">D</text>
+
+      <!-- Overall dim -->
+      <line x1="75" y1="170" x2="825" y2="170" class="dim" />
+      <line x1="75" y1="165" x2="75" y2="175" class="dim" />
+      <line x1="825" y1="165" x2="825" y2="175" class="dim" />
+      <text x="450" y="162" text-anchor="middle" class="dim-txt">OVERALL: 37'-2 5/8"</text>
+
+      <!-- ===== DIVIDER WITH SPAN DIMENSION ===== -->
+      <line x1="30" y1="410" x2="870" y2="410" stroke="var(--border)" stroke-width="1" stroke-dasharray="8,4" />
+
+      <!-- 20' span dimension -->
+      <line x1="450" y1="392" x2="450" y2="462" class="dim" />
+      <line x1="440" y1="392" x2="460" y2="392" class="dim" />
+      <line x1="440" y1="462" x2="460" y2="462" class="dim" />
+      <text x="470" y="430" class="dim-txt" font-size="13">20'-0" SPAN</text>
+      <text x="470" y="444" fill="var(--muted)" font-size="10">(INSIDE TO INSIDE)</text>
+
+      <!-- ===== DOWNSTREAM ABUTMENT ===== -->
+      <text x="450" y="442" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" letter-spacing="2">DOWNSTREAM ABUTMENT</text>
+
+      <!-- Main wall -->
+      <line x1="210" y1="480" x2="690" y2="480" class="wall-line" />
+
+      <!-- 16' dim -->
+      <line x1="210" y1="528" x2="690" y2="528" class="dim" />
+      <line x1="210" y1="523" x2="210" y2="533" class="dim" />
+      <line x1="690" y1="523" x2="690" y2="533" class="dim" />
+      <text x="450" y="543" text-anchor="middle" class="dim-txt" font-size="14">16'-0"  ABUTMENT WALL</text>
+
+      <!-- Left wing construction (mirrored - going down) -->
+      <line x1="210" y1="480" x2="75" y2="480" class="run-line" />
+      <line x1="75" y1="480" x2="75" y2="615" class="offset-line" />
+      <rect x="75" y="480" width="10" height="10" fill="none" stroke="#666" stroke-width="1" />
+
+      <!-- Run dim left -->
+      <line x1="210" y1="502" x2="75" y2="502" class="dim" />
+      <line x1="210" y1="497" x2="210" y2="507" class="dim" />
+      <line x1="75" y1="497" x2="75" y2="507" class="dim" />
+      <text x="142" y="516" text-anchor="middle" fill="var(--red)" font-size="10" font-weight="600">10'-7 5/16"</text>
+
+      <!-- Offset dim left -->
+      <line x1="55" y1="480" x2="55" y2="615" class="dim" />
+      <line x1="50" y1="480" x2="60" y2="480" class="dim" />
+      <line x1="50" y1="615" x2="60" y2="615" class="dim" />
+      <text x="42" y="550" text-anchor="middle" transform="rotate(-90,42,550)" fill="var(--green)" font-size="10" font-weight="600">10'-7 5/16"</text>
+
+      <!-- Left wing wall -->
+      <line x1="210" y1="480" x2="75" y2="615" class="wing-line" />
+      <text x="125" y="562" text-anchor="middle" transform="rotate(-45,125,562)" class="dim-blue-txt">15'-0"</text>
+
+      <!-- 45° -->
+      <path d="M 188,480 A 25,25 0 0,0 192,502" fill="none" stroke="var(--blue)" stroke-width="1.2" />
+      <text x="175" y="468" fill="var(--blue)" font-size="10" font-weight="600">45°</text>
+
+      <!-- Right wing construction -->
+      <line x1="690" y1="480" x2="825" y2="480" class="run-line" />
+      <line x1="825" y1="480" x2="825" y2="615" class="offset-line" />
+      <rect x="815" y="480" width="10" height="10" fill="none" stroke="#666" stroke-width="1" />
+
+      <!-- Run dim right -->
+      <line x1="690" y1="502" x2="825" y2="502" class="dim" />
+      <line x1="690" y1="497" x2="690" y2="507" class="dim" />
+      <line x1="825" y1="497" x2="825" y2="507" class="dim" />
+      <text x="757" y="516" text-anchor="middle" fill="var(--red)" font-size="10" font-weight="600">10'-7 5/16"</text>
+
+      <!-- Offset dim right -->
+      <line x1="845" y1="480" x2="845" y2="615" class="dim" />
+      <line x1="840" y1="480" x2="850" y2="480" class="dim" />
+      <line x1="840" y1="615" x2="850" y2="615" class="dim" />
+      <text x="858" y="550" text-anchor="middle" transform="rotate(90,858,550)" fill="var(--green)" font-size="10" font-weight="600">10'-7 5/16"</text>
+
+      <!-- Right wing wall -->
+      <line x1="690" y1="480" x2="825" y2="615" class="wing-line" />
+      <text x="775" y="562" text-anchor="middle" transform="rotate(45,775,562)" class="dim-blue-txt">15'-0"</text>
+
+      <!-- 45° -->
+      <path d="M 712,480 A 25,25 0 0,1 708,502" fill="none" stroke="var(--blue)" stroke-width="1.2" />
+      <text x="718" y="468" fill="var(--blue)" font-size="10" font-weight="600">45°</text>
+
+      <!-- Points -->
+      <circle cx="210" cy="480" r="4" fill="var(--accent)" />
+      <text x="205" y="474" text-anchor="end" class="dim-txt" font-size="12">A'</text>
+      <circle cx="690" cy="480" r="4" fill="var(--accent)" />
+      <text x="700" y="474" class="dim-txt" font-size="12">B'</text>
+      <circle cx="75" cy="615" r="4" fill="var(--blue)" />
+      <text x="65" y="628" text-anchor="end" class="dim-blue-txt">C'</text>
+      <circle cx="825" cy="615" r="4" fill="var(--blue)" />
+      <text x="835" y="628" class="dim-blue-txt">D'</text>
+
+      <!-- Overall dim downstream -->
+      <line x1="75" y1="650" x2="825" y2="650" class="dim" />
+      <line x1="75" y1="645" x2="75" y2="655" class="dim" />
+      <line x1="825" y1="645" x2="825" y2="655" class="dim" />
+      <text x="450" y="666" text-anchor="middle" class="dim-txt">OVERALL: 37'-2 5/8"</text>
+
+      <!-- NOTE -->
+      <text x="450" y="700" text-anchor="middle" fill="var(--muted)" font-size="11">ALL 4 WING WALLS: SAME DESIGN, SAME LAYOUT, SAME FOOTING</text>
+      <text x="450" y="716" text-anchor="middle" fill="var(--muted)" font-size="11">WING WALLS GO INTO CREEK BANK ~4' EACH SIDE</text>
+    </svg>
+  </div>
+
+  <div class="legend-bar">
+    <div class="leg"><div class="leg-sw" style="background:#e8e6e1"></div>Abutment Wall (16')</div>
+    <div class="leg"><div class="leg-sw" style="background:#5bc0eb"></div>Wing Wall (15')</div>
+    <div class="leg"><div class="leg-sw" style="background:#e74c3c;height:0;border-top:2px dashed #e74c3c"></div>Run (along line)</div>
+    <div class="leg"><div class="leg-sw" style="background:#2ecc71;height:0;border-top:2px dashed #2ecc71"></div>Offset (perpendicular)</div>
+  </div>
+
+  <div class="steps-section">
+    <h3>Field Layout — Each Abutment (Same Process × 2)</h3>
+    <div class="step"><div class="step-num">01</div><div class="step-text">Set your <strong>16' abutment wall</strong> line — mark ends as <strong>A</strong> and <strong>B</strong></div></div>
+    <div class="step"><div class="step-num">02</div><div class="step-text">Run string <strong>~40' total</strong> through both points, extending past A and B</div></div>
+    <div class="step"><div class="step-num">03</div><div class="step-text">Mark <span class="m">10'-7 5/16"</span> past A and past B on that string (the <strong>run</strong>)</div></div>
+    <div class="step"><div class="step-num">04</div><div class="step-text">At each run mark, come <strong>perpendicular</strong> (square off) <span class="m">10'-7 5/16"</span> (the <strong>offset</strong>) — those are Points C and D</div></div>
+    <div class="step"><div class="step-num">05</div><div class="step-text">Run second string through C and D at <span class="m">37'-2 5/8"</span> — snap lines A→C and B→D</div></div>
+    <div class="step"><div class="step-num">06</div><div class="step-text"><strong>Check:</strong> Diagonals A→C and B→D tape <span class="m">15'-0"</span> — if so, you're money</div></div>
+    <div class="step"><div class="step-num">07</div><div class="step-text"><strong>Repeat</strong> entire process for the other abutment (A', B', C', D')</div></div>
+  </div>
+
+  <div class="footer">WING WALL LAYOUT — BOTH SIDES IDENTICAL — VERIFY 15' DIAGONAL</div>
+</div>
+
+<!-- ============ SHEET 3: CROSS SECTION ============ -->
+<div class="sheet">
+  <div class="sheet-header">
+    <h2>Cross Section — Looking Upstream</h2>
+    <div class="sheet-tag">SHEET 3 OF 7</div>
+  </div>
+  <div class="diagram-area">
+    <svg viewBox="0 0 900 500" width="900" height="500">
+      <!-- GROUND / BANKS -->
+      <polygon points="0,340 140,340 160,250 160,180 180,180 180,250 180,340 720,340 720,250 720,180 740,180 740,250 760,340 900,340 900,500 0,500" class="ground" />
+
+      <!-- WATER -->
+      <rect x="180" y="340" width="540" height="60" fill="#1a3a5a" opacity="0.5" />
+      <text x="450" y="375" text-anchor="middle" fill="#5bc0eb" font-size="11" opacity="0.7">CREEK</text>
+
+      <!-- ROCK / BEDROCK -->
+      <rect x="120" y="395" width="80" height="50" class="rock" />
+      <rect x="700" y="395" width="80" height="50" class="rock" />
+      <text x="160" y="425" text-anchor="middle" fill="#888" font-size="8">BEDROCK</text>
+      <text x="740" y="425" text-anchor="middle" fill="#888" font-size="8">BEDROCK</text>
+
+      <!-- Dowels into bedrock -->
+      <line x1="150" y1="395" x2="150" y2="420" class="rebar" />
+      <line x1="170" y1="395" x2="170" y2="420" class="rebar" />
+      <line x1="730" y1="395" x2="730" y2="420" class="rebar" />
+      <line x1="750" y1="395" x2="750" y2="420" class="rebar" />
+      <text x="160" y="445" text-anchor="middle" fill="var(--red)" font-size="8">#6 DOWELS</text>
+      <text x="160" y="455" text-anchor="middle" fill="var(--red)" font-size="8">2' INTO ROCK</text>
+
+      <!-- LEFT FOOTING -->
+      <rect x="130" y="330" width="80" height="20" fill="#888" stroke="#aaa" stroke-width="1.5" />
+      <!-- Rebar in footing -->
+      <line x1="138" y1="338" x2="202" y2="338" class="rebar" />
+      <line x1="138" y1="343" x2="202" y2="343" class="rebar" />
+
+      <!-- LEFT WALL -->
+      <rect x="152" y="180" width="20" height="150" fill="#888" stroke="#aaa" stroke-width="1.5" />
+      <!-- Rebar in wall -->
+      <line x1="158" y1="185" x2="158" y2="330" class="rebar" />
+      <line x1="166" y1="185" x2="166" y2="330" class="rebar" />
+
+      <!-- RIGHT FOOTING -->
+      <rect x="690" y="330" width="80" height="20" fill="#888" stroke="#aaa" stroke-width="1.5" />
+      <line x1="698" y1="338" x2="762" y2="338" class="rebar" />
+      <line x1="698" y1="343" x2="762" y2="343" class="rebar" />
+
+      <!-- RIGHT WALL -->
+      <rect x="728" y="180" width="20" height="150" fill="#888" stroke="#aaa" stroke-width="1.5" />
+      <line x1="734" y1="185" x2="734" y2="330" class="rebar" />
+      <line x1="742" y1="185" x2="742" y2="330" class="rebar" />
+
+      <!-- BEAM POCKETS -->
+      <rect x="170" y="178" width="12" height="8" fill="#555" />
+      <rect x="718" y="178" width="12" height="8" fill="#555" />
+
+      <!-- STEEL BEAMS (5x W12x53) -->
+      <!-- Beam 1 -->
+      <rect x="172" y="155" width="3" height="25" fill="#c9a020" />
+      <rect x="172" y="155" width="10" height="3" fill="#c9a020" />
+      <rect x="172" y="177" width="10" height="3" fill="#c9a020" />
+
+      <!-- Beam 2 -->
+      <rect x="306" y="155" width="3" height="25" fill="#c9a020" />
+      <rect x="303" y="155" width="10" height="3" fill="#c9a020" />
+      <rect x="303" y="177" width="10" height="3" fill="#c9a020" />
+
+      <!-- Beam 3 (center) -->
+      <rect x="448" y="155" width="3" height="25" fill="#c9a020" />
+      <rect x="445" y="155" width="10" height="3" fill="#c9a020" />
+      <rect x="445" y="177" width="10" height="3" fill="#c9a020" />
+
+      <!-- Beam 4 -->
+      <rect x="590" y="155" width="3" height="25" fill="#c9a020" />
+      <rect x="587" y="155" width="10" height="3" fill="#c9a020" />
+      <rect x="587" y="177" width="10" height="3" fill="#c9a020" />
+
+      <!-- Beam 5 -->
+      <rect x="724" y="155" width="3" height="25" fill="#c9a020" />
+      <rect x="721" y="155" width="10" height="3" fill="#c9a020" />
+      <rect x="721" y="177" width="10" height="3" fill="#c9a020" />
+
+      <!-- B-DECK -->
+      <line x1="172" y1="153" x2="731" y2="153" stroke="#aaa" stroke-width="1" />
+      <path d="M172,153 L182,148 L192,153 L202,148 L212,153 L222,148 L232,153 L242,148 L252,153 L262,148 L272,153 L282,148 L292,153 L302,148 L312,153 L322,148 L332,153 L342,148 L352,153 L362,148 L372,153 L382,148 L392,153 L402,148 L412,153 L422,148 L432,153 L442,148 L452,153 L462,148 L472,153 L482,148 L492,153 L502,148 L512,153 L522,148 L532,153 L542,148 L552,153 L562,148 L572,153 L582,148 L592,153 L602,148 L612,153 L622,148 L632,153 L642,148 L652,153 L662,148 L672,153 L682,148 L692,153 L702,148 L712,153 L722,148 L731,153" fill="none" stroke="#999" stroke-width="0.8" />
+      <text x="450" y="146" text-anchor="middle" fill="#aaa" font-size="9">CORRUGATED B-DECK</text>
+
+      <!-- CONCRETE SLAB -->
+      <rect x="162" y="130" width="576" height="22" fill="#999" stroke="#bbb" stroke-width="1" opacity="0.8" />
+      <!-- Rebar mats in slab -->
+      <line x1="168" y1="137" x2="732" y2="137" class="rebar" stroke-width="0.8" />
+      <line x1="168" y1="146" x2="732" y2="146" class="rebar" stroke-width="0.8" />
+      <text x="450" y="126" text-anchor="middle" fill="#ccc" font-size="10" font-weight="600">6" CONCRETE SLAB — DOUBLE MAT #4 @ 6" O.C. E.W.</text>
+
+      <!-- Lick & stick stone label -->
+      <text x="450" y="118" text-anchor="middle" fill="#aaa" font-size="8">LICK & STICK STONE VENEER (TOP)</text>
+
+      <!-- ===== DIMENSIONS ===== -->
+      <!-- Bridge width 16' -->
+      <line x1="162" y1="100" x2="738" y2="100" class="dim" />
+      <line x1="162" y1="95" x2="162" y2="105" class="dim" />
+      <line x1="738" y1="95" x2="738" y2="105" class="dim" />
+      <text x="450" y="95" text-anchor="middle" class="dim-txt" font-size="13">16'-0"</text>
+
+      <!-- Span 20' -->
+      <line x1="172" y1="80" x2="728" y2="80" class="dim" />
+      <line x1="172" y1="75" x2="172" y2="85" class="dim" />
+      <line x1="728" y1="75" x2="728" y2="85" class="dim" />
+      <text x="450" y="74" text-anchor="middle" class="dim-txt" font-size="11">20'-0" SPAN (WALL TO WALL)</text>
+
+      <!-- Slab thickness 6" -->
+      <line x1="750" y1="130" x2="770" y2="130" class="dim" />
+      <line x1="750" y1="152" x2="770" y2="152" class="dim" />
+      <line x1="760" y1="130" x2="760" y2="152" class="dim" />
+      <text x="780" y="144" class="dim-txt" font-size="10">6"</text>
+
+      <!-- Wall thickness 12" -->
+      <line x1="152" y1="260" x2="152" y2="240" class="dim" />
+      <line x1="172" y1="260" x2="172" y2="240" class="dim" />
+      <line x1="152" y1="245" x2="172" y2="245" class="dim" />
+      <text x="125" y="248" text-anchor="end" class="dim-txt" font-size="10">12"</text>
+
+      <!-- Footing width 48" -->
+      <line x1="130" y1="360" x2="210" y2="360" class="dim" />
+      <line x1="130" y1="355" x2="130" y2="365" class="dim" />
+      <line x1="210" y1="355" x2="210" y2="365" class="dim" />
+      <text x="170" y="376" text-anchor="middle" class="dim-txt" font-size="10">48"</text>
+
+      <!-- Footing depth 12" -->
+      <line x1="112" y1="330" x2="112" y2="350" class="dim" />
+      <line x1="107" y1="330" x2="117" y2="330" class="dim" />
+      <line x1="107" y1="350" x2="117" y2="350" class="dim" />
+      <text x="98" y="344" text-anchor="end" class="dim-txt" font-size="10">12"</text>
+
+      <!-- Beam spacing 4' O.C. -->
+      <line x1="174" y1="190" x2="308" y2="190" class="dim" />
+      <text x="240" y="204" text-anchor="middle" class="dim-txt" font-size="10">4'-0" O.C. TYP.</text>
+
+      <!-- Wall height note -->
+      <line x1="140" y1="180" x2="140" y2="330" class="dim" />
+      <line x1="135" y1="180" x2="145" y2="180" class="dim" />
+      <line x1="135" y1="330" x2="145" y2="330" class="dim" />
+      <text x="110" y="258" text-anchor="middle" transform="rotate(-90,110,258)" class="dim-txt" font-size="10">MAX 6' WALL</text>
+
+      <!-- Beam label -->
+      <text x="308" y="170" text-anchor="middle" fill="#c9a020" font-size="9">W12×53</text>
+
+      <!-- Min bearing -->
+      <text x="726" y="196" text-anchor="start" fill="var(--green)" font-size="8">6" MIN BEARING</text>
+
+      <!-- Elevation labels -->
+      <text x="450" y="50" text-anchor="middle" class="elev" font-size="12">▽ TOP OF DECK: ~737'</text>
+      <text x="450" y="65" text-anchor="middle" fill="#aaa" font-size="9">(736.50 + 6" SLAB)</text>
+      <text x="450" y="410" text-anchor="middle" class="elev" font-size="11">▽ BOTTOM OF BRIDGE (UNDERSIDE): ≥ 736.50</text>
+      <text x="450" y="425" text-anchor="middle" fill="#aaa" font-size="9">BENCHMARK: 734.5 (TOP OF PIN)</text>
+
+      <!-- Shear studs note -->
+      <text x="450" y="210" text-anchor="middle" fill="#aaa" font-size="8">SHEAR STUDS @ 12" O.C. THROUGH DECKING</text>
+    </svg>
+  </div>
+  <div class="footer">CROSS SECTION — NOT TO SCALE — SEE ENGINEER'S LETTER FOR FULL SPECIFICATIONS</div>
+</div>
+
+<!-- ============ SHEET 4: SIDE ELEVATION ============ -->
+<div class="sheet">
+  <div class="sheet-header">
+    <h2>Side Elevation — Looking at Bridge Face</h2>
+    <div class="sheet-tag">SHEET 4 OF 7</div>
+  </div>
+  <div class="diagram-area">
+    <svg viewBox="0 0 900 400" width="900" height="400">
+      <!-- BANKS -->
+      <polygon points="0,280 180,280 180,140 200,140 200,280 700,280 700,140 720,140 720,280 900,280 900,400 0,400" class="ground" />
+
+      <!-- WATER -->
+      <rect x="200" y="280" width="500" height="50" fill="#1a3a5a" opacity="0.5" />
+      <text x="450" y="310" text-anchor="middle" fill="#5bc0eb" font-size="11" opacity="0.7">CREEK FLOW →</text>
+
+      <!-- BEDROCK -->
+      <rect x="140" y="335" width="80" height="30" class="rock" />
+      <rect x="680" y="335" width="80" height="30" class="rock" />
+
+      <!-- Dowels -->
+      <line x1="165" y1="310" x2="165" y2="350" class="rebar" />
+      <line x1="185" y1="310" x2="185" y2="350" class="rebar" />
+      <line x1="705" y1="310" x2="705" y2="350" class="rebar" />
+      <line x1="725" y1="310" x2="725" y2="350" class="rebar" />
+
+      <!-- LEFT FOOTING -->
+      <rect x="140" y="265" width="80" height="18" fill="#888" stroke="#aaa" stroke-width="1.5" />
+      <text x="180" y="258" text-anchor="middle" fill="#aaa" font-size="8">48"W × 12"T × 18'L</text>
+
+      <!-- LEFT WALL -->
+      <rect x="165" y="140" width="18" height="125" fill="#888" stroke="#aaa" stroke-width="1.5" />
+
+      <!-- RIGHT FOOTING -->
+      <rect x="680" y="265" width="80" height="18" fill="#888" stroke="#aaa" stroke-width="1.5" />
+
+      <!-- RIGHT WALL -->
+      <rect x="717" y="140" width="18" height="125" fill="#888" stroke="#aaa" stroke-width="1.5" />
+
+      <!-- BEAMS (side view - bottom flanges visible) -->
+      <rect x="183" y="135" width="534" height="5" fill="#c9a020" stroke="#a07818" />
+      <text x="450" y="132" text-anchor="middle" fill="#c9a020" font-size="10">(5) W12×53 STEEL BEAMS</text>
+
+      <!-- SLAB -->
+      <rect x="165" y="105" width="570" height="28" fill="#999" stroke="#bbb" opacity="0.8" />
+      <text x="450" y="122" text-anchor="middle" fill="#333" font-size="10" font-weight="600">6" STRUCTURAL SLAB</text>
+
+      <!-- DECK surface -->
+      <line x1="165" y1="105" x2="735" y2="105" stroke="#ccc" stroke-width="2" />
+
+      <!-- Rebar vertical from wall into slab -->
+      <line x1="175" y1="140" x2="175" y2="105" class="rebar" />
+      <line x1="175" y1="105" x2="300" y2="105" class="rebar" />
+      <line x1="725" y1="140" x2="725" y2="105" class="rebar" />
+      <line x1="725" y1="105" x2="600" y2="105" class="rebar" />
+      <text x="250" y="98" fill="var(--red)" font-size="8">REBAR 4' UP FROM WALL, BEND INTO SLAB</text>
+
+      <!-- STONE VENEER -->
+      <rect x="155" y="105" width="10" height="160" fill="#aa9060" stroke="#8a7050" opacity="0.6" />
+      <rect x="735" y="105" width="10" height="160" fill="#aa9060" stroke="#8a7050" opacity="0.6" />
+      <text x="148" y="190" text-anchor="end" fill="#aa9060" font-size="8" transform="rotate(-90,148,190)">STONE</text>
+
+      <!-- ===== DIMENSIONS ===== -->
+      <!-- Span -->
+      <line x1="183" y1="70" x2="717" y2="70" class="dim" />
+      <line x1="183" y1="65" x2="183" y2="75" class="dim" />
+      <line x1="717" y1="65" x2="717" y2="75" class="dim" />
+      <text x="450" y="65" text-anchor="middle" class="dim-txt" font-size="14">20'-0" SPAN</text>
+
+      <!-- Overall with footings -->
+      <line x1="140" y1="50" x2="760" y2="50" class="dim" />
+      <line x1="140" y1="45" x2="140" y2="55" class="dim" />
+      <line x1="760" y1="45" x2="760" y2="55" class="dim" />
+      <text x="450" y="45" text-anchor="middle" class="dim-txt" font-size="11">25'-0" OVERALL (FOOTING TO FOOTING)</text>
+
+      <!-- Bridge width into page -->
+      <text x="450" y="88" text-anchor="middle" fill="#aaa" font-size="10">16'-0" WIDE (INTO PAGE)</text>
+
+      <!-- Elevations -->
+      <line x1="90" y1="105" x2="155" y2="105" class="dim" style="stroke:var(--green)" />
+      <text x="85" y="108" text-anchor="end" class="elev" font-size="10">DECK ~737'</text>
+
+      <line x1="90" y1="135" x2="155" y2="135" class="dim" style="stroke:var(--green)" stroke-dasharray="4,3" />
+      <text x="85" y="138" text-anchor="end" class="elev" font-size="10">≥ 736.50</text>
+      <text x="85" y="148" text-anchor="end" fill="#888" font-size="8">(BTM OF BRIDGE)</text>
+      <text x="85" y="162" text-anchor="end" fill="#888" font-size="8">BM: 734.5 (PIN)</text>
+
+      <!-- Wall height -->
+      <line x1="755" y1="140" x2="755" y2="265" class="dim" />
+      <line x1="750" y1="140" x2="760" y2="140" class="dim" />
+      <line x1="750" y1="265" x2="760" y2="265" class="dim" />
+      <text x="770" y="206" text-anchor="start" class="dim-txt" font-size="10">WALL HT</text>
+      <text x="770" y="218" text-anchor="start" class="dim-txt" font-size="10">≤ 6'-0"</text>
+    </svg>
+  </div>
+  <div class="footer">SIDE ELEVATION — NOT TO SCALE — VERIFY ALL ELEVATIONS WITH SURVEY</div>
+</div>
+
+<!-- ============ SHEET 5: FOOTING REBAR DETAIL ============ -->
+<div class="sheet">
+  <div class="sheet-header">
+    <h2>Detail — Footing Rebar Layout</h2>
+    <div class="sheet-tag">SHEET 5 OF 7</div>
+  </div>
+  <div class="diagram-area">
+    <svg viewBox="0 0 900 750" width="900" height="750">
+
+      <!-- ===== TITLE: CROSS SECTION VIEW ===== -->
+      <text x="450" y="28" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" letter-spacing="2">FOOTING CROSS SECTION (LOOKING DOWN LENGTH)</text>
+
+      <!-- ===== FOOTING OUTLINE ===== -->
+      <rect x="200" y="60" width="500" height="180" fill="#777" stroke="#aaa" stroke-width="2" />
+
+      <!-- Bedrock below -->
+      <rect x="140" y="240" width="620" height="60" fill="#4a4a3a" stroke="#666" stroke-width="1.5" />
+      <text x="450" y="278" text-anchor="middle" fill="#8a8a6a" font-size="11" letter-spacing="2">BEDROCK</text>
+
+      <!-- ===== 3" CHAIRS ===== -->
+      <polygon points="280,234 288,218 296,234" fill="none" stroke="#ccc" stroke-width="1.5" />
+      <polygon points="430,234 438,218 446,234" fill="none" stroke="#ccc" stroke-width="1.5" />
+      <polygon points="580,234 588,218 596,234" fill="none" stroke="#ccc" stroke-width="1.5" />
+
+      <!-- Chair dim -->
+      <line x1="310" y1="218" x2="310" y2="240" class="dim" />
+      <line x1="305" y1="218" x2="315" y2="218" class="dim" />
+      <line x1="305" y1="240" x2="315" y2="240" class="dim" />
+      <text x="330" y="232" class="dim-txt" font-size="10">3"</text>
+      <text x="330" y="244" fill="#aaa" font-size="9">CHAIRS</text>
+
+      <!-- ===== BOTTOM REBAR (longitudinal - into page, shown as dots) ===== -->
+      <circle cx="240" cy="215" r="5" fill="var(--green)" />
+      <circle cx="280" cy="215" r="5" fill="var(--green)" />
+      <circle cx="320" cy="215" r="5" fill="var(--green)" />
+      <circle cx="360" cy="215" r="5" fill="var(--green)" />
+      <circle cx="400" cy="215" r="5" fill="var(--green)" />
+      <circle cx="440" cy="215" r="5" fill="var(--green)" />
+      <circle cx="480" cy="215" r="5" fill="var(--green)" />
+      <circle cx="520" cy="215" r="5" fill="var(--green)" />
+      <circle cx="560" cy="215" r="5" fill="var(--green)" />
+      <circle cx="600" cy="215" r="5" fill="var(--green)" />
+      <circle cx="640" cy="215" r="5" fill="var(--green)" />
+      <circle cx="660" cy="215" r="5" fill="var(--green)" />
+
+      <!-- Transverse bars (left-right in section) -->
+      <line x1="210" y1="205" x2="690" y2="205" stroke="var(--red)" stroke-width="3" />
+      <line x1="210" y1="225" x2="690" y2="225" stroke="var(--red)" stroke-width="3" />
+
+      <!-- ===== #6 DOWELS coming up from bedrock ===== -->
+      <line x1="320" y1="290" x2="320" y2="80" stroke="var(--purple)" stroke-width="3.5" />
+      <line x1="320" y1="80" x2="400" y2="80" stroke="var(--purple)" stroke-width="3.5" />
+      <line x1="400" y1="80" x2="400" y2="95" stroke="var(--purple)" stroke-width="3.5" />
+
+      <line x1="500" y1="290" x2="500" y2="80" stroke="var(--purple)" stroke-width="3.5" />
+      <line x1="500" y1="80" x2="580" y2="80" stroke="var(--purple)" stroke-width="3.5" />
+      <line x1="580" y1="80" x2="580" y2="95" stroke="var(--purple)" stroke-width="3.5" />
+
+      <!-- Tie symbols -->
+      <circle cx="320" cy="215" r="8" fill="none" stroke="var(--accent)" stroke-width="1.5" />
+      <circle cx="500" cy="215" r="8" fill="none" stroke="var(--accent)" stroke-width="1.5" />
+
+      <!-- ===== REBAR SPACING ===== -->
+      <line x1="240" y1="198" x2="280" y2="198" class="dim" />
+      <line x1="240" y1="194" x2="240" y2="202" class="dim" />
+      <line x1="280" y1="194" x2="280" y2="202" class="dim" />
+      <text x="260" y="193" text-anchor="middle" class="dim-txt" font-size="9">8" O.C.</text>
+
+      <!-- ===== FOOTING DIMS ===== -->
+      <line x1="200" y1="45" x2="700" y2="45" class="dim" />
+      <line x1="200" y1="40" x2="200" y2="50" class="dim" />
+      <line x1="700" y1="40" x2="700" y2="50" class="dim" />
+      <text x="450" y="40" text-anchor="middle" class="dim-txt" font-size="13">48" (4'-0")</text>
+
+      <line x1="175" y1="60" x2="175" y2="240" class="dim" />
+      <line x1="170" y1="60" x2="180" y2="60" class="dim" />
+      <line x1="170" y1="240" x2="180" y2="240" class="dim" />
+      <text x="160" y="155" text-anchor="middle" transform="rotate(-90,160,155)" class="dim-txt" font-size="13">12"</text>
+
+      <!-- ===== LABELS ===== -->
+      <line x1="695" y1="205" x2="760" y2="170" stroke="var(--red)" stroke-width="0.8" />
+      <text x="765" y="166" fill="var(--red)" font-size="11" font-weight="600">#4 TRANSVERSE</text>
+      <text x="765" y="180" fill="var(--red)" font-size="10">@ 8" O.C.</text>
+
+      <line x1="665" y1="215" x2="760" y2="205" stroke="var(--green)" stroke-width="0.8" />
+      <text x="765" y="202" fill="var(--green)" font-size="11" font-weight="600">#4 LONGITUDINAL</text>
+      <text x="765" y="216" fill="var(--green)" font-size="10">@ 8" O.C. (INTO PAGE)</text>
+
+      <line x1="325" y1="100" x2="130" y2="100" stroke="var(--purple)" stroke-width="0.8" />
+      <text x="125" y="95" text-anchor="end" fill="var(--purple)" font-size="11" font-weight="600">#6 DOWEL FROM</text>
+      <text x="125" y="109" text-anchor="end" fill="var(--purple)" font-size="10">BEDROCK W/ L-BEND</text>
+
+      <!-- ===== DIVIDER ===== -->
+      <line x1="30" y1="320" x2="870" y2="320" stroke="var(--border)" stroke-width="1" stroke-dasharray="8,4" />
+
+      <!-- ===== PLAN VIEW (TOP DOWN INTO FOOTING) ===== -->
+      <text x="450" y="355" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" letter-spacing="2">FOOTING PLAN VIEW (TOP DOWN — REBAR GRID)</text>
+
+      <!-- Footing outline -->
+      <rect x="100" y="380" width="700" height="120" fill="#777" stroke="#aaa" stroke-width="2" />
+
+      <!-- Longitudinal bars (18' length) -->
+      <line x1="110" y1="400" x2="790" y2="400" stroke="var(--green)" stroke-width="2.5" />
+      <line x1="110" y1="420" x2="790" y2="420" stroke="var(--green)" stroke-width="2.5" />
+      <line x1="110" y1="440" x2="790" y2="440" stroke="var(--green)" stroke-width="2.5" />
+      <line x1="110" y1="460" x2="790" y2="460" stroke="var(--green)" stroke-width="2.5" />
+      <line x1="110" y1="480" x2="790" y2="480" stroke="var(--green)" stroke-width="2.5" />
+      <line x1="110" y1="490" x2="790" y2="490" stroke="var(--green)" stroke-width="2.5" />
+
+      <!-- Transverse bars (48" width) -->
+      <line x1="120" y1="390" x2="120" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="155" y1="390" x2="155" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="190" y1="390" x2="190" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="225" y1="390" x2="225" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="260" y1="390" x2="260" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="295" y1="390" x2="295" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="330" y1="390" x2="330" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="365" y1="390" x2="365" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="400" y1="390" x2="400" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="435" y1="390" x2="435" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="470" y1="390" x2="470" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="505" y1="390" x2="505" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="540" y1="390" x2="540" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="575" y1="390" x2="575" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="610" y1="390" x2="610" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="645" y1="390" x2="645" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="680" y1="390" x2="680" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="715" y1="390" x2="715" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="750" y1="390" x2="750" y2="495" stroke="var(--red)" stroke-width="2" />
+      <line x1="780" y1="390" x2="780" y2="495" stroke="var(--red)" stroke-width="2" />
+
+      <!-- #6 Dowel locations -->
+      <rect x="185" y="435" width="12" height="12" fill="var(--purple)" stroke="#fff" stroke-width="1" />
+      <rect x="325" y="435" width="12" height="12" fill="var(--purple)" stroke="#fff" stroke-width="1" />
+      <rect x="465" y="435" width="12" height="12" fill="var(--purple)" stroke="#fff" stroke-width="1" />
+      <rect x="605" y="435" width="12" height="12" fill="var(--purple)" stroke="#fff" stroke-width="1" />
+      <rect x="740" y="435" width="12" height="12" fill="var(--purple)" stroke="#fff" stroke-width="1" />
+
+      <!-- Plan view dims -->
+      <line x1="100" y1="520" x2="800" y2="520" class="dim" />
+      <line x1="100" y1="515" x2="100" y2="525" class="dim" />
+      <line x1="800" y1="515" x2="800" y2="525" class="dim" />
+      <text x="450" y="536" text-anchor="middle" class="dim-txt" font-size="13">18'-0" FOOTING LENGTH</text>
+
+      <line x1="82" y1="380" x2="82" y2="500" class="dim" />
+      <line x1="77" y1="380" x2="87" y2="380" class="dim" />
+      <line x1="77" y1="500" x2="87" y2="500" class="dim" />
+      <text x="68" y="445" text-anchor="middle" transform="rotate(-90,68,445)" class="dim-txt" font-size="13">48"</text>
+
+      <line x1="120" y1="375" x2="155" y2="375" class="dim" />
+      <line x1="120" y1="370" x2="120" y2="380" class="dim" />
+      <line x1="155" y1="370" x2="155" y2="380" class="dim" />
+      <text x="137" y="368" text-anchor="middle" fill="var(--red)" font-size="9" font-weight="600">8" O.C.</text>
+
+      <line x1="810" y1="400" x2="810" y2="420" class="dim" />
+      <line x1="805" y1="400" x2="815" y2="400" class="dim" />
+      <line x1="805" y1="420" x2="815" y2="420" class="dim" />
+      <text x="828" y="414" fill="var(--green)" font-size="9" font-weight="600">8"</text>
+
+      <!-- Plan view labels -->
+      <line x1="790" y1="460" x2="840" y2="540" stroke="var(--green)" stroke-width="0.8" />
+      <text x="845" y="538" fill="var(--green)" font-size="10" font-weight="600">#4 LONGITUDINAL</text>
+      <text x="845" y="550" fill="var(--green)" font-size="9">@ 8" O.C.</text>
+
+      <line x1="750" y1="390" x2="840" y2="560" stroke="var(--red)" stroke-width="0.8" />
+      <text x="845" y="560" fill="var(--red)" font-size="10" font-weight="600">#4 TRANSVERSE</text>
+      <text x="845" y="572" fill="var(--red)" font-size="9">@ 8" O.C.</text>
+
+      <text x="450" y="586" text-anchor="middle" fill="var(--purple)" font-size="10" font-weight="600">■ = #6 DOWEL LOCATIONS (UP FROM BEDROCK)</text>
+
+      <!-- Notes box -->
+      <rect x="100" y="610" width="700" height="120" rx="6" fill="#2a2a30" stroke="#3a3a40" stroke-width="1" />
+      <text x="120" y="636" fill="var(--accent)" font-size="13" font-weight="700" letter-spacing="1">FOOTING REBAR NOTES:</text>
+      <text x="120" y="658" fill="#ccc" font-size="12">• #4 REBAR GRID @ 8" O.C. EACH WAY — GRADE 60</text>
+      <text x="120" y="678" fill="#ccc" font-size="12">• SET ON 3" REBAR CHAIRS — BEARING ON ROCK</text>
+      <text x="120" y="698" fill="#ccc" font-size="12">• #6 DOWELS FROM BEDROCK TIE INTO GRID WITH L-BENDS</text>
+      <text x="120" y="718" fill="#ccc" font-size="12">• SAME FOOTING DESIGN FOR ABUTMENTS AND ALL 4 WING WALLS</text>
+    </svg>
+  </div>
+
+  <div class="legend-bar">
+    <div class="leg"><div class="leg-sw" style="background:#2ecc71"></div>#4 Longitudinal (18' direction)</div>
+    <div class="leg"><div class="leg-sw" style="background:#e74c3c"></div>#4 Transverse (48" direction)</div>
+    <div class="leg"><div class="leg-sw" style="background:#a78bfa"></div>#6 Dowels from Bedrock</div>
+    <div class="leg"><div class="leg-sw" style="background:#f5a623;border-radius:50%;width:10px;height:10px"></div>Tie Points</div>
+  </div>
+
+  <div class="specs-grid">
+    <div class="spec-card green">
+      <div class="label">Footing Size</div>
+      <div class="value">48"W × 12"D × 18'L</div>
+      <div class="detail">Same for abutments and wing walls</div>
+    </div>
+    <div class="spec-card red">
+      <div class="label">Rebar Grid</div>
+      <div class="value">#4 @ 8" O.C. Each Way</div>
+      <div class="detail">Grade 60 — both directions</div>
+    </div>
+    <div class="spec-card">
+      <div class="label">Chairs</div>
+      <div class="value">3" Rebar Chairs</div>
+      <div class="detail">Keeps grid off bottom of form / rock</div>
+    </div>
+    <div class="spec-card purple">
+      <div class="label">Dowel Connection</div>
+      <div class="value">#6 L-Bend Ties to Grid</div>
+      <div class="detail">See Sheet 6 for dowel-to-bedrock detail</div>
+    </div>
+  </div>
+
+  <div class="footer">FOOTING REBAR DETAIL — NOT TO SCALE — #4 GRID @ 8" O.C. E.W. ON 3" CHAIRS</div>
+</div>
+
+<!-- ============ SHEET 6: DOWEL TO BEDROCK DETAIL ============ -->
+<div class="sheet">
+  <div class="sheet-header">
+    <h2>Detail — #6 Dowel to Bedrock / Footing Connection</h2>
+    <div class="sheet-tag">SHEET 6 OF 7</div>
+  </div>
+  <div class="diagram-area">
+    <svg viewBox="0 0 900 600" width="900" height="600">
+      <!-- ===== BEDROCK ===== -->
+      <rect x="100" y="380" width="700" height="200" fill="#4a4a3a" stroke="#666" stroke-width="2" />
+      <!-- Rock texture lines -->
+      <line x1="120" y1="420" x2="180" y2="415" stroke="#5a5a4a" stroke-width="1" />
+      <line x1="200" y1="450" x2="280" y2="445" stroke="#5a5a4a" stroke-width="1" />
+      <line x1="350" y1="430" x2="420" y2="425" stroke="#5a5a4a" stroke-width="1" />
+      <line x1="500" y1="460" x2="560" y2="455" stroke="#5a5a4a" stroke-width="1" />
+      <line x1="600" y1="420" x2="680" y2="418" stroke="#5a5a4a" stroke-width="1" />
+      <line x1="150" y1="480" x2="230" y2="475" stroke="#5a5a4a" stroke-width="1" />
+      <line x1="400" y1="500" x2="470" y2="495" stroke="#5a5a4a" stroke-width="1" />
+      <line x1="550" y1="490" x2="640" y2="488" stroke="#5a5a4a" stroke-width="1" />
+      <line x1="250" y1="530" x2="340" y2="525" stroke="#5a5a4a" stroke-width="1" />
+      <line x1="650" y1="530" x2="720" y2="528" stroke="#5a5a4a" stroke-width="1" />
+      <text x="450" y="560" text-anchor="middle" fill="#8a8a6a" font-size="14" font-weight="600" letter-spacing="3">BEDROCK</text>
+
+      <!-- ===== FOOTING ===== -->
+      <rect x="180" y="260" width="540" height="120" fill="#888" stroke="#aaa" stroke-width="2" />
+      <text x="450" y="245" text-anchor="middle" fill="#ccc" font-size="13" font-weight="600">12" CONCRETE FOOTING</text>
+
+      <!-- ===== 3" CHAIRS ===== -->
+      <!-- Chair symbols (little triangles) -->
+      <polygon points="270,374 276,362 282,374" fill="none" stroke="#ccc" stroke-width="1.5" />
+      <polygon points="420,374 426,362 432,374" fill="none" stroke="#ccc" stroke-width="1.5" />
+      <polygon points="570,374 576,362 582,374" fill="none" stroke="#ccc" stroke-width="1.5" />
+
+      <!-- Chair dim -->
+      <line x1="290" y1="362" x2="290" y2="380" class="dim" />
+      <line x1="285" y1="362" x2="295" y2="362" class="dim" />
+      <line x1="285" y1="380" x2="295" y2="380" class="dim" />
+      <text x="310" y="374" class="dim-txt" font-size="9">3" CHAIRS</text>
+
+      <!-- ===== #4 REBAR GRID (bottom mat on chairs) ===== -->
+      <!-- Horizontal bars (running left-right, seen in section) -->
+      <line x1="190" y1="355" x2="710" y2="355" stroke="var(--green)" stroke-width="2.5" />
+      <line x1="190" y1="345" x2="710" y2="345" stroke="var(--green)" stroke-width="2.5" />
+
+      <!-- Cross bars (going into page - shown as dots) -->
+      <circle cx="220" cy="350" r="4" fill="var(--green)" />
+      <circle cx="280" cy="350" r="4" fill="var(--green)" />
+      <circle cx="340" cy="350" r="4" fill="var(--green)" />
+      <circle cx="400" cy="350" r="4" fill="var(--green)" />
+      <circle cx="460" cy="350" r="4" fill="var(--green)" />
+      <circle cx="520" cy="350" r="4" fill="var(--green)" />
+      <circle cx="580" cy="350" r="4" fill="var(--green)" />
+      <circle cx="640" cy="350" r="4" fill="var(--green)" />
+      <circle cx="700" cy="350" r="4" fill="var(--green)" />
+
+      <!-- #4 bar label -->
+      <line x1="715" y1="350" x2="770" y2="320" stroke="#2ecc71" stroke-width="0.8" />
+      <text x="775" y="316" fill="var(--green)" font-size="11" font-weight="600">#4 REBAR GRID</text>
+      <text x="775" y="330" fill="var(--green)" font-size="10">@ 8" O.C. EACH WAY</text>
+
+      <!-- ===== DRILLED HOLES WITH #6 DOWELS ===== -->
+
+      <!-- DOWEL 1 (left) -->
+      <!-- Drilled hole -->
+      <rect x="295" y="380" width="20" height="180" fill="#6a6a5a" stroke="#888" stroke-width="1" stroke-dasharray="3,2" />
+      <!-- Grout fill -->
+      <rect x="297" y="382" width="16" height="176" fill="#7a7a6a" opacity="0.6" />
+      <!-- #6 bar going down into rock -->
+      <line x1="305" y1="180" x2="305" y2="555" stroke="var(--red)" stroke-width="4" />
+      <!-- L-bend at top (horizontal hook into footing) -->
+      <line x1="305" y1="180" x2="395" y2="180" stroke="var(--red)" stroke-width="4" />
+      <!-- L-bend end hook down tick -->
+      <line x1="395" y1="180" x2="395" y2="195" stroke="var(--red)" stroke-width="4" />
+
+      <!-- DOWEL 2 (center) -->
+      <rect x="445" y="380" width="20" height="180" fill="#6a6a5a" stroke="#888" stroke-width="1" stroke-dasharray="3,2" />
+      <rect x="447" y="382" width="16" height="176" fill="#7a7a6a" opacity="0.6" />
+      <line x1="455" y1="180" x2="455" y2="555" stroke="var(--red)" stroke-width="4" />
+      <line x1="455" y1="180" x2="545" y2="180" stroke="var(--red)" stroke-width="4" />
+      <line x1="545" y1="180" x2="545" y2="195" stroke="var(--red)" stroke-width="4" />
+
+      <!-- DOWEL 3 (right) -->
+      <rect x="595" y="380" width="20" height="180" fill="#6a6a5a" stroke="#888" stroke-width="1" stroke-dasharray="3,2" />
+      <rect x="597" y="382" width="16" height="176" fill="#7a7a6a" opacity="0.6" />
+      <line x1="605" y1="180" x2="605" y2="555" stroke="var(--red)" stroke-width="4" />
+      <line x1="605" y1="180" x2="695" y2="180" stroke="var(--red)" stroke-width="4" />
+      <line x1="695" y1="180" x2="695" y2="195" stroke="var(--red)" stroke-width="4" />
+
+      <!-- ===== TIE WIRE SYMBOLS (where #6 L-bend crosses #4 grid) ===== -->
+      <circle cx="340" cy="350" r="7" fill="none" stroke="#f5a623" stroke-width="1.5" />
+      <line x1="335" y1="345" x2="345" y2="355" stroke="#f5a623" stroke-width="1.5" />
+      <circle cx="490" cy="350" r="7" fill="none" stroke="#f5a623" stroke-width="1.5" />
+      <line x1="485" y1="345" x2="495" y2="355" stroke="#f5a623" stroke-width="1.5" />
+      <circle cx="640" cy="350" r="7" fill="none" stroke="#f5a623" stroke-width="1.5" />
+      <line x1="635" y1="345" x2="645" y2="355" stroke="#f5a623" stroke-width="1.5" />
+
+      <!-- Tie wire label -->
+      <line x1="640" y1="342" x2="770" y2="280" stroke="#f5a623" stroke-width="0.8" />
+      <text x="775" y="276" fill="var(--accent)" font-size="11" font-weight="600">TIE #6 L-BEND</text>
+      <text x="775" y="290" fill="var(--accent)" font-size="10">TO #4 GRID</text>
+
+      <!-- ===== DIMENSIONS ===== -->
+
+      <!-- 2' into bedrock -->
+      <line x1="140" y1="380" x2="140" y2="555" class="dim" />
+      <line x1="135" y1="380" x2="145" y2="380" class="dim" />
+      <line x1="135" y1="555" x2="145" y2="555" class="dim" />
+      <text x="128" y="470" text-anchor="middle" transform="rotate(-90,128,470)" class="dim-txt" font-size="12">2'-0" INTO ROCK</text>
+
+      <!-- 12" footing -->
+      <line x1="155" y1="260" x2="155" y2="380" class="dim" />
+      <line x1="150" y1="260" x2="160" y2="260" class="dim" />
+      <line x1="150" y1="380" x2="160" y2="380" class="dim" />
+      <text x="143" y="325" text-anchor="middle" transform="rotate(-90,143,325)" class="dim-txt" font-size="12">12" FOOTING</text>
+
+      <!-- L-bend length callout -->
+      <line x1="305" y1="165" x2="395" y2="165" class="dim" />
+      <line x1="305" y1="160" x2="305" y2="170" class="dim" />
+      <line x1="395" y1="160" x2="395" y2="170" class="dim" />
+      <text x="350" y="158" text-anchor="middle" class="dim-txt" font-size="10">L-BEND INTO FOOTING</text>
+
+      <!-- 48" footing width -->
+      <line x1="180" y1="235" x2="720" y2="235" class="dim" />
+      <line x1="180" y1="230" x2="180" y2="240" class="dim" />
+      <line x1="720" y1="230" x2="720" y2="240" class="dim" />
+      <text x="450" y="230" text-anchor="middle" class="dim-txt" font-size="12">48" FOOTING WIDTH</text>
+
+      <!-- ===== LABELS ===== -->
+      <!-- #6 bar label -->
+      <line x1="108" y1="390" x2="295" y2="470" stroke="var(--red)" stroke-width="0.8" />
+      <text x="103" y="380" text-anchor="end" fill="var(--red)" font-size="12" font-weight="700">#6 REBAR DOWEL</text>
+      <text x="103" y="395" text-anchor="end" fill="var(--red)" font-size="10">DRILL INTO BEDROCK</text>
+      <text x="103" y="410" text-anchor="end" fill="var(--red)" font-size="10">FILL W/ 5,000 PSI</text>
+      <text x="103" y="425" text-anchor="end" fill="var(--red)" font-size="10">NON-SHRINK GROUT</text>
+
+      <!-- Top of rock line -->
+      <line x1="180" y1="380" x2="720" y2="380" stroke="#998" stroke-width="1.5" stroke-dasharray="6,3" />
+      <text x="755" y="384" fill="#998" font-size="9">TOP OF ROCK</text>
+
+      <!-- ===== CALLOUT BOX ===== -->
+      <rect x="100" y="30" width="700" height="105" rx="6" fill="#2a2a30" stroke="#3a3a40" stroke-width="1" />
+      <text x="120" y="55" fill="var(--accent)" font-size="13" font-weight="700" letter-spacing="1">DOWEL SEQUENCE:</text>
+      <text x="120" y="75" fill="#ccc" font-size="12">1. DRILL HOLE INTO BEDROCK — MINIMUM 2'-0" DEEP</text>
+      <text x="120" y="93" fill="#ccc" font-size="12">2. SET #6 REBAR WITH L-BEND AT TOP — BEND LAYS HORIZONTAL INTO FOOTING AREA</text>
+      <text x="120" y="111" fill="#ccc" font-size="12">3. FILL HOLE WITH 5,000 PSI NON-SHRINK GROUT — SEAL IN PLACE</text>
+      <text x="120" y="129" fill="#ccc" font-size="12">4. TIE #6 L-BEND TO #4 FOOTING GRID — POUR FOOTING OVER TOP</text>
+    </svg>
+  </div>
+
+  <div class="specs-grid">
+    <div class="spec-card red">
+      <div class="label">Dowel Bar</div>
+      <div class="value">#6 Rebar</div>
+      <div class="detail">L-bend at top, bent into footing</div>
+    </div>
+    <div class="spec-card red">
+      <div class="label">Embedment into Rock</div>
+      <div class="value">2'-0" Minimum</div>
+      <div class="detail">Drilled hole into bedrock</div>
+    </div>
+    <div class="spec-card">
+      <div class="label">Grout</div>
+      <div class="value">5,000 PSI Non-Shrink</div>
+      <div class="detail">Fill drilled hole, seal dowel in place</div>
+    </div>
+    <div class="spec-card green">
+      <div class="label">Footing Grid</div>
+      <div class="value">#4 @ 8" O.C. E.W.</div>
+      <div class="detail">On 3" chairs — #6 L-bend ties into this grid</div>
+    </div>
+  </div>
+
+  <div class="footer">DOWEL TO BEDROCK DETAIL — NOT TO SCALE — #6 DOWEL TIES INTO #4 FOOTING GRID</div>
+</div>
+<div class="sheet">
+  <div class="sheet-header">
+    <h2>Specifications & Materials Schedule</h2>
+    <div class="sheet-tag">SHEET 7 OF 7</div>
+  </div>
+
+  <div class="specs-grid">
+    <div class="spec-card">
+      <div class="label">Concrete — Slab</div>
+      <div class="value">4,000 PSI</div>
+      <div class="detail">Line pump mix, 3/8" max aggregate<br>6" thick structural slab</div>
+    </div>
+    <div class="spec-card">
+      <div class="label">Concrete — Footings & Walls</div>
+      <div class="value">4,000 PSI</div>
+      <div class="detail">Same mix spec as slab</div>
+    </div>
+    <div class="spec-card blue">
+      <div class="label">Steel Beams</div>
+      <div class="value">(5) W12×53</div>
+      <div class="detail">53 lbs/ft, 12.06"H × 9.995"W<br>4'-0" O.C., 6" min end bearing</div>
+    </div>
+    <div class="spec-card blue">
+      <div class="label">Metal Decking</div>
+      <div class="value">B-Deck</div>
+      <div class="detail">Corrugated, 75 PSF capacity<br>3' clear span max while curing</div>
+    </div>
+    <div class="spec-card red">
+      <div class="label">Slab Rebar</div>
+      <div class="value">#4 @ 6" O.C. E.W.</div>
+      <div class="detail">Double mat, Grade 60<br>Top mat: J-bends at edges, 3/4"–1" clear<br>Bottom mat: 3/4"–1" clear of deck peaks</div>
+    </div>
+    <div class="spec-card red">
+      <div class="label">Footing Rebar</div>
+      <div class="value">#4 @ 8" O.C. E.W.</div>
+      <div class="detail">Grid on 3" chairs, bearing on rock</div>
+    </div>
+    <div class="spec-card red">
+      <div class="label">Wall Rebar</div>
+      <div class="value">#4 @ 8" O.C. E.W.</div>
+      <div class="detail">Vertical rebar doweled 11" into footing<br>Sealed with epoxy or poured as L-bars</div>
+    </div>
+    <div class="spec-card red">
+      <div class="label">Bedrock Dowels</div>
+      <div class="value">#6 — 2' into Rock</div>
+      <div class="detail">5,000 PSI non-shrink grout<br>L-bends at top bent into footing</div>
+    </div>
+    <div class="spec-card green">
+      <div class="label">Footings (Abutments)</div>
+      <div class="value">48"W × 12"D × 18'L</div>
+      <div class="detail">Bearing on rock (bedrock)<br>Contact GEC if no rock found</div>
+    </div>
+    <div class="spec-card green">
+      <div class="label">Abutment Walls</div>
+      <div class="value">12" Thick × ≤6' Tall</div>
+      <div class="detail">Set beam pockets for W12×53<br>Contact GEC if wall >6' height</div>
+    </div>
+    <div class="spec-card blue">
+      <div class="label">Wing Walls (×4)</div>
+      <div class="value">15' @ 45° — Same Design</div>
+      <div class="detail">Same wall & footing spec as abutments<br>Into creek bank ~4' each side</div>
+    </div>
+    <div class="spec-card">
+      <div class="label">Slab-to-Wall Connection</div>
+      <div class="value">Rebar 4' Up, Bend Over</div>
+      <div class="detail">Vertical rebar from wall top, 4' sticking up<br>Bend over into middle of slab</div>
+    </div>
+    <div class="spec-card">
+      <div class="label">Shear Studs</div>
+      <div class="value">12" O.C.</div>
+      <div class="detail">Through decking, connecting slab to beams</div>
+    </div>
+    <div class="spec-card purple">
+      <div class="label">Design Load</div>
+      <div class="value">250 PSF</div>
+      <div class="detail">Fire truck rated access</div>
+    </div>
+    <div class="spec-card purple">
+      <div class="label">Finish</div>
+      <div class="value">Lick & Stick Stone</div>
+      <div class="detail">Concrete deck over steel I-beams<br>Stone veneer on visible faces</div>
+    </div>
+    <div class="spec-card purple full">
+      <div class="label">Elevations</div>
+      <div class="value">Benchmark: 734.5 (Pin) &nbsp;|&nbsp; Bottom of Bridge: ≥736.50</div>
+      <div class="detail">734.5 = survey benchmark (top of pin) — Bottom of bridge ≥736.50 — Deck ~737' (736.50 + 6" slab)</div>
+    </div>
+  </div>
+
+  <div class="steps-section">
+    <h3>Wing Wall Layout Quick Reference</h3>
+    <div class="step"><div class="step-num">→</div><div class="step-text"><strong>Run</strong> (along abutment line): <span class="m">10'-7 5/16"</span> past each end</div></div>
+    <div class="step"><div class="step-num">→</div><div class="step-text"><strong>Offset</strong> (perpendicular): <span class="m">10'-7 5/16"</span> square off</div></div>
+    <div class="step"><div class="step-num">→</div><div class="step-text"><strong>Check diagonal</strong>: <span class="m">15'-0"</span> — that's your wing wall</div></div>
+    <div class="step"><div class="step-num">→</div><div class="step-text"><strong>Overall string</strong>: <span class="m">37'-2 5/8"</span></div></div>
+    <div class="step"><div class="step-num">→</div><div class="step-text"><strong>Repeat ×4</strong> — all wing walls identical, both sides of both abutments</div></div>
+  </div>
+
+  <div class="footer">
+    ENGINEER: GARMAN ENGINEERING CO., LLC — KEITH MICHAEL GARMAN, PhD, PE, PG — LIC #22998 — 10/25/2025<br>
+    WALSH CUSTOM HOMES, LLC — LOWE RESIDENCE — 0 OLD HWY 96 — FRANKLIN, WILLIAMSON CO., TN<br>
+    CANAAN BUILDERS — 8930 HORTON HWY — 615-289-8260
+  </div>
+</div>
+
+</div><!-- end plan-set -->
+</body>
+</html>
